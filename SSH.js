@@ -349,6 +349,7 @@ const C = {
   text: { light: '#000000', dark: '#FFFFFF' },
   dim:  { light: '#3C3C4399', dark: '#EBEBF599' },
   glass: { light: '#FFFFFFA6', dark: '#FFFFFF1A' },
+  line: { light: '#00000014', dark: '#FFFFFF24' },
   accent: '#0A84FF',
   cpu: '#0A84FF',
   mem: '#BF5AF2',
@@ -358,34 +359,16 @@ const C = {
   fail: '#FF453A',
 };
 
-function bg() {
-  return {
-    type: 'linear',
-    colors: [{ light: '#EDF4FF', dark: '#0B1530' }, { light: '#F3EEFF', dark: '#1A0F33' }, { light: '#F2FBF7', dark: '#06120E' }],
-    stops: [0, 0.55, 1],
-    startPoint: { x: 0, y: 0 },
-    endPoint: { x: 1, y: 1 },
-  };
-}
-
-// 渐变必须画在内层的全屏 stack 上，不能挂在根容器的 backgroundGradient 上。
-// iOS 26「透明」外观会替换根容器背景（变成白底），而白色文字/浅色内容就整体看不见了；
-// 放在内层 stack 里属于普通内容，不会被系统替换。
+// 完全不画背景：与油价组件同款结构。
+// iOS 26「透明」外观会替换/压平任何自定义背景（渐变、纯色都试过，都会变白底），
+// 只有「不声明背景」时系统才会正常给玻璃材质，内容才能显示出来。
 function frame(ctx, opts) {
   return {
     type: 'widget',
-    padding: 0,
+    padding: opts.padding,
+    gap: opts.gap,
     refreshAfter: refreshAt(ctx),
-    children: [{
-      type: 'stack',
-      direction: 'column',
-      flex: 1,
-      gap: opts.gap,
-      padding: opts.padding,
-      backgroundGradient: bg(),
-      borderRadius: 'auto',
-      children: opts.children,
-    }],
+    children: opts.children,
   };
 }
 
@@ -446,7 +429,8 @@ function dot(color) {
 }
 
 function glass(children, extra = {}) {
-  return { type: 'stack', direction: 'column', alignItems: 'start', gap: 6, padding: 12, borderRadius: 20, backgroundColor: C.glass, children, ...extra };
+  // 去掉根背景后卡片需要描边才看得出层次（浅色下白卡叠在白底上）
+  return { type: 'stack', direction: 'column', alignItems: 'start', gap: 6, padding: 12, borderRadius: 20, backgroundColor: C.glass, borderWidth: 0.5, borderColor: C.line, children, ...extra };
 }
 
 // ---------------------------------------------------------------------------
